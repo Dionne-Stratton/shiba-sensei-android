@@ -176,6 +176,7 @@ export default function MainNavigator({ route }) {
             vocab={vocab}
             selectedLesson={selectedLesson}
             setSelectedLesson={setSelectedLesson}
+            user={user}
           />
         )}
       </Tab.Screen>

@@ -10,7 +10,7 @@ import {
 } from "react-native";
 
 export default function Vocabulary(props) {
-  const { vocab, selectedLesson, setSelectedLesson } = props;
+  const { vocab, selectedLesson, setSelectedLesson, user } = props;
   const [vocabLessons, setVocabLessons] = useState([]);
   const [availableLessons, setAvailableLessons] = useState([]);
   const [dropdownVisible, setDropdownVisible] = useState(false);
@@ -21,6 +21,14 @@ export default function Vocabulary(props) {
         (a, b) => a - b
       );
       setAvailableLessons(uniqueLessons);
+      
+      // Set default to user's current level if not already selected
+      if ((!selectedLesson || selectedLesson === "" || selectedLesson === "Select") && user?.available_lesson) {
+        const userLevel = user.available_lesson.toString();
+        if (uniqueLessons.includes(user.available_lesson)) {
+          setSelectedLesson(userLevel);
+        }
+      }
     }
 
     if (vocab.length > 0 && selectedLesson !== "" && selectedLesson !== "Select") {
@@ -36,7 +44,7 @@ export default function Vocabulary(props) {
       setVocabLessons([]);
     }
     //eslint-disable-next-line
-  }, [vocab, selectedLesson]);
+  }, [vocab, selectedLesson, user]);
 
   const handleSelectLesson = (lesson) => {
     setSelectedLesson(lesson.toString());
@@ -46,18 +54,9 @@ export default function Vocabulary(props) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.selectButton}
-          onPress={() => setDropdownVisible(true)}
-        >
-          <Text style={styles.selectButtonText}>
-            {selectedLesson && selectedLesson !== "Select"
-              ? `Level ${selectedLesson}`
-              : "Select a Set"}
-          </Text>
-        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Vocabulary</Text>
         {selectedLesson && selectedLesson !== "Select" && (
-          <Text style={styles.title}>Vocabulary Set {selectedLesson}</Text>
+          <Text style={styles.title}>Set {selectedLesson}</Text>
         )}
       </View>
 
@@ -119,6 +118,19 @@ export default function Vocabulary(props) {
           contentContainerStyle={styles.listContent}
         />
       )}
+      
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity
+          style={styles.selectButton}
+          onPress={() => setDropdownVisible(true)}
+        >
+          <Text style={styles.selectButtonText}>
+            {selectedLesson && selectedLesson !== "Select"
+              ? `Level ${selectedLesson}`
+              : "Select a Set"}
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -129,26 +141,39 @@ const styles = StyleSheet.create({
     backgroundColor: "#f5f5f5",
   },
   header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     padding: 20,
     backgroundColor: "#fff",
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
   },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "500",
+    color: "#666",
+  },
+  buttonContainer: {
+    padding: 10,
+    paddingBottom: 20,
+    backgroundColor: "#fff",
+    borderTopWidth: 1,
+    borderTopColor: "#e0e0e0",
+  },
   selectButton: {
     backgroundColor: "#007AFF",
     padding: 15,
     borderRadius: 8,
-    marginBottom: 10,
   },
   selectButtonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
-    textAlign: "center",
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
     textAlign: "center",
   },
   loading: {
