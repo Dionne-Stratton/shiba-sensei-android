@@ -79,6 +79,7 @@ export default function Lessons(props) {
       }
       return;
     }
+    
     let newVocab = [
       ...addVocab,
       {

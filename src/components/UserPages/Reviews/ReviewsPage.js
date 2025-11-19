@@ -188,6 +188,7 @@ export default function Reviews(props) {
       }
       return;
     }
+    
     let allVocab = await getNextWord();
     let lessonFiltered = vocab.filter(
       (word) => word.lesson_number === user.available_lesson

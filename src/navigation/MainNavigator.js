@@ -1,6 +1,7 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
+import { Ionicons } from "@expo/vector-icons";
 import Dashboard from "../components/UserPages/Dashboard";
 import Vocabulary from "../components/UserPages/Vocabulary";
 import Lessons from "../components/UserPages/Lessons";
@@ -87,7 +88,12 @@ export default function MainNavigator({ route }) {
     >
       <Tab.Screen
         name="Dashboard"
-        options={{ title: "Dashboard" }}
+        options={{
+          title: "Dashboard",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" size={size} color={color} />
+          ),
+        }}
       >
         {(props) => (
           <Dashboard
@@ -100,8 +106,11 @@ export default function MainNavigator({ route }) {
       </Tab.Screen>
       <Tab.Screen
         name="Lessons"
-        options={{ 
+        options={{
           title: "Lessons",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="book" size={size} color={color} />
+          ),
         }}
       >
         {(props) => (
@@ -119,8 +128,11 @@ export default function MainNavigator({ route }) {
       </Tab.Screen>
       <Tab.Screen
         name="Reviews"
-        options={{ 
+        options={{
           title: "Reviews",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="refresh-circle" size={size} color={color} />
+          ),
         }}
       >
         {(props) => (
@@ -141,7 +153,12 @@ export default function MainNavigator({ route }) {
       </Tab.Screen>
       <Tab.Screen
         name="Vocabulary"
-        options={{ title: "Vocabulary" }}
+        options={{
+          title: "Vocabulary",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="book-open" size={size} color={color} />
+          ),
+        }}
       >
         {(props) => (
           <Vocabulary
@@ -154,7 +171,12 @@ export default function MainNavigator({ route }) {
       </Tab.Screen>
       <Tab.Screen
         name="Account"
-        options={{ title: "Account" }}
+        options={{
+          title: "Account",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person" size={size} color={color} />
+          ),
+        }}
       >
         {(props) => (
           <AccountStackScreen

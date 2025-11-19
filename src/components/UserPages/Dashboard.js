@@ -2,15 +2,12 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   ScrollView,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
 
 const Dashboard = (props) => {
   const { user, availableReviews, getAvailableReviews } = props;
-  const navigation = useNavigation();
   const [nextAvailableReview, setNextAvailableReview] = useState("");
   const [progress, setProgress] = useState(0);
 
@@ -86,36 +83,14 @@ const Dashboard = (props) => {
       <View style={styles.content}>
         {user.user_vocab ? (
           <View style={styles.dashboardBox}>
-            <View style={styles.lessonsReviewsBox}>
-              <TouchableOpacity
-                style={styles.lessonsBox}
-                onPress={() => {
-                  try {
-                    navigation.navigate("Lessons");
-                  } catch (error) {
-                    console.log("Navigation error:", error);
-                  }
-                }}
-              >
-                <Text style={styles.boxTitle}>
-                  Lessons: {user.user_lessons?.length || 0}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.reviewsBox}
-                onPress={() => {
-                  try {
-                    navigation.navigate("Reviews");
-                  } catch (error) {
-                    console.log("Navigation error:", error);
-                  }
-                }}
-              >
-                <Text style={styles.boxTitle}>
-                  Reviews: {availableReviews?.length || 0}
-                </Text>
-              </TouchableOpacity>
+            <View style={styles.progressSection}>
+              <Text style={styles.sectionHeader}>Progress this level</Text>
+              <Text style={styles.progressText}>
+                Lessons Remaining: {user.user_lessons?.length || 0}
+              </Text>
+              <Text style={styles.progressText}>
+                Available Reviews: {availableReviews?.length || 0}
+              </Text>
             </View>
             {nextAvailableReview ? (
               <Text style={styles.nextReview}>
@@ -155,31 +130,19 @@ const styles = StyleSheet.create({
     padding: 20,
     marginTop: 20,
   },
-  lessonsReviewsBox: {
-    flexDirection: "row",
-    justifyContent: "space-around",
+  progressSection: {
     marginBottom: 20,
   },
-  lessonsBox: {
-    backgroundColor: "#007AFF",
-    padding: 20,
-    borderRadius: 10,
-    flex: 1,
-    marginRight: 10,
-    alignItems: "center",
-  },
-  reviewsBox: {
-    backgroundColor: "#34C759",
-    padding: 20,
-    borderRadius: 10,
-    flex: 1,
-    marginLeft: 10,
-    alignItems: "center",
-  },
-  boxTitle: {
-    color: "#fff",
+  sectionHeader: {
     fontSize: 18,
     fontWeight: "bold",
+    color: "#000",
+    marginBottom: 12,
+  },
+  progressText: {
+    fontSize: 16,
+    color: "#000",
+    marginBottom: 8,
   },
   nextReview: {
     fontSize: 16,
