@@ -166,7 +166,7 @@ export default function MainNavigator({ route }) {
         options={{
           title: "Vocabulary",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="book-open" size={size} color={color} />
+            <Ionicons name="library" size={size} color={color} />
           ),
         }}
       >
