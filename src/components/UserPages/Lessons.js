@@ -6,7 +6,7 @@ import {
   StyleSheet,
   ScrollView,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, CommonActions } from "@react-navigation/native";
 import axiosWithAuth from "../Auth/axiosWithAuth";
 
 export default function Lessons(props) {
@@ -16,27 +16,44 @@ export default function Lessons(props) {
   const [addVocab, setAddVocab] = useState([]);
   const [userLessons, setUserLessons] = useState([]);
   const [moveLessons, setMoveLessons] = useState([]);
-  const [currentWord, setCurrentWord] = useState({});
+  const [currentWord, setCurrentWord] = useState(null);
   const [lessonsViewed, setLessonsViewed] = useState(0);
   let nextArrow = ">";
   let previousArrow = "<";
 
   useEffect(() => {
+    // Initialize lessons if user has lessons and vocab is loaded
     if (user.user_lessons && vocab.length > 0 && userLessons.length === 0) {
       let lessons = vocab.filter((word) =>
         user.user_lessons.includes(word._id)
       );
       setUserLessons(user.user_lessons);
       setMoveLessons(lessons);
-      if (lessons.length > 0) {
+      if (lessons.length > 0 && lessons[index]) {
         setCurrentWord(lessons[index]);
+      } else {
+        setCurrentWord(null);
       }
+      return;
     }
+
+    // Update current word when index changes or lessons are available
     if (userLessons.length > 0 && moveLessons.length > 0) {
-      setCurrentWord(moveLessons[index]);
+      if (moveLessons[index]) {
+        setCurrentWord(moveLessons[index]);
+      } else {
+        setCurrentWord(null);
+      }
+    } else if (userLessons.length === 0 || moveLessons.length === 0) {
+      setCurrentWord(null);
+    }
+
+    // If user has no lessons at all
+    if (!user.user_lessons || user.user_lessons.length === 0) {
+      setCurrentWord(null);
     }
     //eslint-disable-next-line
-  }, [user, vocab, addVocab, index, userLessons, moveLessons]);
+  }, [user, vocab, index]);
 
   function getNextWord() {
     if (index < lessonsViewed) {
@@ -79,7 +96,7 @@ export default function Lessons(props) {
       }
       return;
     }
-    
+
     let newVocab = [
       ...addVocab,
       {
@@ -241,4 +258,3 @@ const styles = StyleSheet.create({
     marginTop: 50,
   },
 });
-
