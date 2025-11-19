@@ -8,8 +8,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Alert,
+  SafeAreaView,
 } from "react-native";
-import { useNavigation, useRoute, CommonActions } from "@react-navigation/native";
+import {
+  useNavigation,
+  useRoute,
+  CommonActions,
+} from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axiosWithAuth from "../../Auth/axiosWithAuth";
 import {
@@ -166,29 +172,73 @@ export default function Reviews(props) {
     return allVocab;
   }
 
-  async function submitVocab() {
-    checkPair(currentWord, "reset");
-    console.log("submitVocab");
-    if (!currentWord.questionType || (!message && questionsAnswered === 0)) {
-      try {
-        // Navigate to Dashboard tab using CommonActions
+  function navigateToDashboard() {
+    try {
+      const tabNavigator = navigation.getParent();
+      if (tabNavigator) {
+        tabNavigator.navigate("Dashboard");
+      } else {
         navigation.dispatch(
           CommonActions.navigate({
             name: "Dashboard",
             params: {},
           })
         );
-      } catch (error) {
-        console.log("Navigation error:", error);
-        // Fallback: try getting parent tab navigator
-        const tabNavigator = navigation.getParent()?.getParent();
-        if (tabNavigator) {
-          tabNavigator.navigate("Dashboard");
-        }
       }
+    } catch (error) {
+      console.log("Navigation error:", error);
+    }
+  }
+
+  function hasUnsavedProgress() {
+    return (
+      questionsAnswered > 0 ||
+      (userVocab.length > 0 && currentWord.questionType)
+    );
+  }
+
+  function resetReviewState() {
+    checkPair(currentWord, "reset");
+    setQuestionsAnswered(0);
+    setUserVocab([]);
+    setCurrentWord({});
+    setAnswer("");
+    setMessage("");
+  }
+
+  function cancelReviews() {
+    if (hasUnsavedProgress()) {
+      Alert.alert(
+        "Cancel Review Session?",
+        "You have unsaved progress. What would you like to do?",
+        [
+          {
+            text: "Discard & Exit",
+            style: "destructive",
+            onPress: () => {
+              resetReviewState();
+              navigateToDashboard();
+            },
+          },
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+        ]
+      );
+    } else {
+      navigateToDashboard();
+    }
+  }
+
+  async function submitVocab() {
+    checkPair(currentWord, "reset");
+    console.log("submitVocab");
+    if (!currentWord.questionType || (!message && questionsAnswered === 0)) {
+      navigateToDashboard();
       return;
     }
-    
+
     let allVocab = await getNextWord();
     let lessonFiltered = vocab.filter(
       (word) => word.lesson_number === user.available_lesson
@@ -215,22 +265,8 @@ export default function Reviews(props) {
       .then((res) => {
         console.log("res:", res.data);
         setUser(res.data);
-        // Navigate to Dashboard after successful update
-        try {
-          navigation.dispatch(
-            CommonActions.navigate({
-              name: "Dashboard",
-              params: {},
-            })
-          );
-        } catch (error) {
-          console.log("Navigation error:", error);
-          // Fallback: try getting parent tab navigator
-          const tabNavigator = navigation.getParent()?.getParent();
-          if (tabNavigator) {
-            tabNavigator.navigate("Dashboard");
-          }
-        }
+        resetReviewState();
+        navigateToDashboard();
       })
       .catch((err) => {
         console.log(err);
@@ -258,81 +294,89 @@ export default function Reviews(props) {
       : styles.inputNeutral;
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.container}
-    >
-      <View style={styles.reviewNav}>
-        <TouchableOpacity
-          style={styles.dashboardButton}
-          onPress={submitVocab}
-        >
-          <Text style={styles.dashboardButtonText}>Dashboard</Text>
-        </TouchableOpacity>
-        <Text style={styles.reviewsLeft}>Reviews Left: {reviewsLeft}</Text>
-      </View>
-      {userVocab.length > 0 ? (
-        <ScrollView contentContainerStyle={styles.reviewBox}>
-          <View style={styles.reviewHeader}>
-            {questionType === "meaning" ? (
-              <View style={styles.reviewMeaning}>
-                <Text style={styles.kanji}>{currentWord.kanji}</Text>
-                {withKana === "true" ? (
-                  <Text style={styles.kana}>{currentWord.kana}</Text>
-                ) : withKana === "false" && currentWord.kanji === "" ? (
-                  <Text style={styles.kana}>{currentWord.kana}</Text>
-                ) : null}
-                {withPronunciation === "true" ? (
-                  <Text style={styles.reading}>"{currentWord.reading}"</Text>
-                ) : null}
-              </View>
-            ) : (
-              <View style={styles.reviewReading}>
-                <Text style={styles.meaning}>
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.keyboardView}
+      >
+        <View style={styles.reviewNav}>
+          <Text style={styles.reviewsLeft}>Reviews Left: {reviewsLeft}</Text>
+        </View>
+        {userVocab.length > 0 ? (
+          <ScrollView contentContainerStyle={styles.reviewBox}>
+            <View style={styles.reviewHeader}>
+              {questionType === "meaning" ? (
+                <View style={styles.reviewMeaning}>
+                  <Text style={styles.kanji}>{currentWord.kanji}</Text>
+                  {withKana === "true" ? (
+                    <Text style={styles.kana}>{currentWord.kana}</Text>
+                  ) : withKana === "false" && currentWord.kanji === "" ? (
+                    <Text style={styles.kana}>{currentWord.kana}</Text>
+                  ) : null}
+                  {withPronunciation === "true" ? (
+                    <Text style={styles.reading}>"{currentWord.reading}"</Text>
+                  ) : null}
+                </View>
+              ) : (
+                <View style={styles.reviewReading}>
+                  <Text style={styles.meaning}>
+                    {currentWord.meaning}
+                    {currentWord.gender ? ` (${currentWord.gender[0]})` : ""}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={[styles.answerInput, inputStyle]}
+                placeholder={
+                  questionType === "meaning"
+                    ? "Enter the meaning"
+                    : "Enter the reading"
+                }
+                value={answer}
+                onChangeText={handleChange}
+                onSubmitEditing={handleNext}
+                autoFocus
+              />
+              <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+                <Text style={styles.nextButtonText}>{nextArrow}</Text>
+              </TouchableOpacity>
+            </View>
+            {message && questionType === "meaning" ? (
+              <View style={styles.correctAnswer}>
+                <Text style={styles.correctAnswerText}>
                   {currentWord.meaning}
                   {currentWord.gender ? ` (${currentWord.gender[0]})` : ""}
                 </Text>
               </View>
-            )}
-          </View>
-          <View style={styles.inputContainer}>
-            <TextInput
-              style={[styles.answerInput, inputStyle]}
-              placeholder={
-                questionType === "meaning"
-                  ? "Enter the meaning"
-                  : "Enter the reading"
-              }
-              value={answer}
-              onChangeText={handleChange}
-              onSubmitEditing={handleNext}
-              autoFocus
-            />
-            <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-              <Text style={styles.nextButtonText}>{nextArrow}</Text>
-            </TouchableOpacity>
-          </View>
-          {message && questionType === "meaning" ? (
-            <View style={styles.correctAnswer}>
-              <Text style={styles.correctAnswerText}>
-                {currentWord.meaning}
-                {currentWord.gender ? ` (${currentWord.gender[0]})` : ""}
-              </Text>
-            </View>
-          ) : message && questionType === "reading" ? (
-            <View style={styles.correctAnswer}>
-              {currentWord.kanji && (
-                <Text style={styles.correctAnswerText}>{currentWord.kanji}</Text>
-              )}
-              <Text style={styles.correctAnswerText}>{currentWord.kana}</Text>
-              <Text style={styles.correctAnswerText}>{currentWord.reading}</Text>
-            </View>
-          ) : null}
-        </ScrollView>
-      ) : (
-        <Text style={styles.noReviews}>No Reviews Available</Text>
-      )}
-    </KeyboardAvoidingView>
+            ) : message && questionType === "reading" ? (
+              <View style={styles.correctAnswer}>
+                {currentWord.kanji && (
+                  <Text style={styles.correctAnswerText}>
+                    {currentWord.kanji}
+                  </Text>
+                )}
+                <Text style={styles.correctAnswerText}>{currentWord.kana}</Text>
+                <Text style={styles.correctAnswerText}>
+                  {currentWord.reading}
+                </Text>
+              </View>
+            ) : null}
+          </ScrollView>
+        ) : (
+          <Text style={styles.noReviews}>No Reviews Available</Text>
+        )}
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity style={styles.finishButton} onPress={submitVocab}>
+            <Text style={styles.finishButtonText}>Finish</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.cancelButton} onPress={cancelReviews}>
+            <Text style={styles.cancelButtonText}>Cancel</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
@@ -341,28 +385,53 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f5f5f5",
   },
+  keyboardView: {
+    flex: 1,
+  },
   reviewNav: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "center",
     alignItems: "center",
     padding: 15,
     backgroundColor: "#fff",
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
   },
-  dashboardButton: {
-    backgroundColor: "#007AFF",
-    padding: 10,
-    borderRadius: 8,
+  reviewsLeft: {
+    fontSize: 16,
+    fontWeight: "500",
   },
-  dashboardButtonText: {
+  buttonContainer: {
+    flexDirection: "row",
+    padding: 10,
+    paddingBottom: 50,
+    justifyContent: "space-between",
+  },
+  finishButton: {
+    flex: 1,
+    padding: 15,
+    backgroundColor: "#34C759",
+    borderRadius: 8,
+    alignItems: "center",
+    marginRight: 5,
+  },
+  finishButtonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
   },
-  reviewsLeft: {
+  cancelButton: {
+    flex: 1,
+    padding: 15,
+    backgroundColor: "#FF3B30",
+    borderRadius: 8,
+    alignItems: "center",
+    marginLeft: 5,
+  },
+  cancelButtonText: {
+    color: "#fff",
     fontSize: 16,
-    fontWeight: "500",
+    fontWeight: "600",
   },
   reviewBox: {
     padding: 20,
@@ -448,4 +517,3 @@ const styles = StyleSheet.create({
     marginTop: 50,
   },
 });
-

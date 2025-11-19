@@ -93,7 +93,7 @@ export default function MainNavigator({ route }) {
         headerShown: false,
         tabBarActiveTintColor: "#007AFF",
         tabBarInactiveTintColor: "#8E8E93",
-        tabBarStyle: route.name === "Lessons" ? { display: "none" } : undefined,
+        tabBarStyle: route.name === "Lessons" || route.name === "Reviews" ? { display: "none" } : undefined,
       })}
     >
       <Tab.Screen
