@@ -15,6 +15,7 @@ import {
   useNavigation,
   useRoute,
   CommonActions,
+  useFocusEffect,
 } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axiosWithAuth from "../../Auth/axiosWithAuth";
@@ -62,32 +63,41 @@ export default function Reviews(props) {
     loadSettings();
   }, []);
 
-  useEffect(() => {
-    if (user.user_vocab && vocab.length > 0 && userVocab.length === 0) {
-      setMessage("");
-      if (availableReviews.length > 0) {
-        setReviewsLeft(availableReviews.length);
-        let userVocabData = combineArrays(availableReviews, vocab);
-        userVocabData = splitReviews(userVocabData);
-        randomizeArray(userVocabData);
-        console.log("userVocab:", userVocabData);
-        setUserVocab(userVocabData);
-        if (userVocabData.length > 0) {
-          setCurrentWord(userVocabData[0]);
-          setQuestionType(userVocabData[0].questionType);
-          let correctMeaningArray = userVocabData[0].meaning
-            .split(", ")
-            .map((word) => word.toLowerCase().replace(regexEnglishPattern, ""));
-          setCorrectMeaning(correctMeaningArray);
-          let correctReadingArray = userVocabData[0].kana
-            .split(", ")
-            .map((word) => word.replace(regexKanaPattern, ""));
-          setCorrectReading(correctReadingArray);
+  // Re-initialize reviews when screen comes into focus and userVocab is empty
+  useFocusEffect(
+    React.useCallback(() => {
+      if (user.user_vocab && vocab.length > 0 && userVocab.length === 0) {
+        setMessage("");
+        if (availableReviews.length > 0) {
+          setReviewsLeft(availableReviews.length);
+          let userVocabData = combineArrays(availableReviews, vocab);
+          userVocabData = splitReviews(userVocabData);
+          randomizeArray(userVocabData);
+          console.log("userVocab:", userVocabData);
+          setUserVocab(userVocabData);
+          if (userVocabData.length > 0) {
+            setCurrentWord(userVocabData[0]);
+            setQuestionType(userVocabData[0].questionType);
+            let correctMeaningArray = userVocabData[0].meaning
+              .split(", ")
+              .map((word) =>
+                word.toLowerCase().replace(regexEnglishPattern, "")
+              );
+            setCorrectMeaning(correctMeaningArray);
+            let correctReadingArray = userVocabData[0].kana
+              .split(", ")
+              .map((word) => word.replace(regexKanaPattern, ""));
+            setCorrectReading(correctReadingArray);
+          }
+        } else {
+          getAvailableReviews();
         }
-      } else {
-        getAvailableReviews();
       }
-    }
+    }, [user, vocab, availableReviews, userVocab.length])
+  );
+
+  useEffect(() => {
+    // Update current word when userVocab changes
     if (userVocab.length > 0) {
       setCurrentWord(userVocab[0]);
       setQuestionType(userVocab[0].questionType);
@@ -101,7 +111,7 @@ export default function Reviews(props) {
       setCorrectReading(correctReadingArray);
     }
     //eslint-disable-next-line
-  }, [user, vocab, removedWord, message]);
+  }, [userVocab, removedWord, message]);
 
   async function loadSettings() {
     const kana = await AsyncStorage.getItem("withKana");
@@ -204,6 +214,7 @@ export default function Reviews(props) {
     setCurrentWord({});
     setAnswer("");
     setMessage("");
+    setRemovedWord({});
   }
 
   function cancelReviews() {
