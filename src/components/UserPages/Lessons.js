@@ -5,6 +5,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Alert,
+  SafeAreaView,
 } from "react-native";
 import { useNavigation, CommonActions } from "@react-navigation/native";
 import axiosWithAuth from "../Auth/axiosWithAuth";
@@ -76,24 +78,27 @@ export default function Lessons(props) {
     setLessonsViewed(lessonsViewed + 1);
   }
 
-  function submitVocab() {
-    if (!currentWord) {
-      try {
-        // Navigate to Dashboard tab using CommonActions
+  function navigateToDashboard() {
+    try {
+      const tabNavigator = navigation.getParent();
+      if (tabNavigator) {
+        tabNavigator.navigate("Dashboard");
+      } else {
         navigation.dispatch(
           CommonActions.navigate({
             name: "Dashboard",
             params: {},
           })
         );
-      } catch (error) {
-        console.log("Navigation error:", error);
-        // Fallback: try getting parent tab navigator
-        const tabNavigator = navigation.getParent()?.getParent();
-        if (tabNavigator) {
-          tabNavigator.navigate("Dashboard");
-        }
       }
+    } catch (error) {
+      console.log("Navigation error:", error);
+    }
+  }
+
+  function submitVocab() {
+    if (!currentWord) {
+      navigateToDashboard();
       return;
     }
 
@@ -122,30 +127,48 @@ export default function Lessons(props) {
         console.log(err);
       })
       .finally(() => {
-        try {
-          // Navigate to Dashboard tab using CommonActions
-          navigation.dispatch(
-            CommonActions.navigate({
-              name: "Dashboard",
-              params: {},
-            })
-          );
-        } catch (error) {
-          console.log("Navigation error:", error);
-          // Fallback: try getting parent tab navigator
-          const tabNavigator = navigation.getParent()?.getParent();
-          if (tabNavigator) {
-            tabNavigator.navigate("Dashboard");
-          }
-        }
+        resetLessonState();
+        navigateToDashboard();
       });
   }
 
+  function hasUnsavedProgress() {
+    return addVocab.length > 0 || lessonsViewed > 0;
+  }
+
+  function resetLessonState() {
+    setAddVocab([]);
+    setLessonsViewed(0);
+    setIndex(0);
+  }
+
+  function cancelLessons() {
+    if (hasUnsavedProgress()) {
+      Alert.alert(
+        "Cancel Lesson Session?",
+        "You have unsaved progress. What would you like to do?",
+        [
+          {
+            text: "Discard & Exit",
+            style: "destructive",
+            onPress: () => {
+              resetLessonState();
+              navigateToDashboard();
+            },
+          },
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+        ]
+      );
+    } else {
+      navigateToDashboard();
+    }
+  }
+
   return (
-    <View style={styles.container}>
-      <TouchableOpacity style={styles.dashboardButton} onPress={submitVocab}>
-        <Text style={styles.dashboardButtonText}>Dashboard</Text>
-      </TouchableOpacity>
+    <SafeAreaView style={styles.container}>
       {currentWord ? (
         <View style={styles.lessonBox}>
           {index > 0 ? (
@@ -181,7 +204,15 @@ export default function Lessons(props) {
       ) : (
         <Text style={styles.noLessons}>No Lessons Available</Text>
       )}
-    </View>
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity style={styles.finishButton} onPress={submitVocab}>
+          <Text style={styles.finishButtonText}>Finish</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.cancelButton} onPress={cancelLessons}>
+          <Text style={styles.cancelButtonText}>Cancel</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -190,14 +221,34 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f5f5f5",
   },
-  dashboardButton: {
+  buttonContainer: {
+    flexDirection: "row",
+    padding: 10,
+    paddingBottom: 50,
+    justifyContent: "space-between",
+  },
+  finishButton: {
+    flex: 1,
     padding: 15,
-    backgroundColor: "#007AFF",
-    margin: 10,
+    backgroundColor: "#34C759",
     borderRadius: 8,
     alignItems: "center",
+    marginRight: 5,
   },
-  dashboardButtonText: {
+  finishButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  cancelButton: {
+    flex: 1,
+    padding: 15,
+    backgroundColor: "#FF3B30",
+    borderRadius: 8,
+    alignItems: "center",
+    marginLeft: 5,
+  },
+  cancelButtonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",

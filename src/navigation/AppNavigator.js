@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { SafeAreaView, StyleSheet } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -118,41 +119,49 @@ export default function AppNavigator() {
   }
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {auth ? (
-          <Stack.Screen name="Main">
-            {() => (
-              <MainNavigator
-                route={{
-                  params: {
-                    user,
-                    setUser,
-                    vocab,
-                    selectedLesson,
-                    setSelectedLesson,
-                    availableReviews,
-                    getAvailableReviews,
-                    combineArrays,
-                    lesson1,
-                    setAuth,
-                  },
-                }}
-              />
-            )}
-          </Stack.Screen>
-        ) : (
-          <Stack.Screen name="Auth">
-            {() => (
-              <AuthNavigator
-                setAuth={setAuth}
-                lesson1={lesson1}
-              />
-            )}
-          </Stack.Screen>
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <SafeAreaView style={styles.container}>
+      <NavigationContainer>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          {auth ? (
+            <Stack.Screen name="Main">
+              {() => (
+                <MainNavigator
+                  route={{
+                    params: {
+                      user,
+                      setUser,
+                      vocab,
+                      selectedLesson,
+                      setSelectedLesson,
+                      availableReviews,
+                      getAvailableReviews,
+                      combineArrays,
+                      lesson1,
+                      setAuth,
+                    },
+                  }}
+                />
+              )}
+            </Stack.Screen>
+          ) : (
+            <Stack.Screen name="Auth">
+              {() => (
+                <AuthNavigator
+                  setAuth={setAuth}
+                  lesson1={lesson1}
+                />
+              )}
+            </Stack.Screen>
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+});
 

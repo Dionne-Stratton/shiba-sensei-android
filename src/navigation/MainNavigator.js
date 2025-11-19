@@ -18,14 +18,23 @@ function LessonsStackScreen({ route }) {
   return (
     <LessonsStack.Navigator screenOptions={{ headerShown: false }}>
       <LessonsStack.Screen name="LessonsMain">
-        {(props) => <Lessons {...props} user={user} setUser={setUser} vocab={vocab} />}
+        {(props) => (
+          <Lessons {...props} user={user} setUser={setUser} vocab={vocab} />
+        )}
       </LessonsStack.Screen>
     </LessonsStack.Navigator>
   );
 }
 
 function ReviewsStackScreen({ route }) {
-  const { user, setUser, vocab, availableReviews, getAvailableReviews, combineArrays } = route.params || {};
+  const {
+    user,
+    setUser,
+    vocab,
+    availableReviews,
+    getAvailableReviews,
+    combineArrays,
+  } = route.params || {};
   return (
     <ReviewsStack.Navigator screenOptions={{ headerShown: false }}>
       <ReviewsStack.Screen name="ReviewsMain">
@@ -80,11 +89,12 @@ export default function MainNavigator({ route }) {
 
   return (
     <Tab.Navigator
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: "#007AFF",
         tabBarInactiveTintColor: "#8E8E93",
-      }}
+        tabBarStyle: route.name === "Lessons" ? { display: "none" } : undefined,
+      })}
     >
       <Tab.Screen
         name="Dashboard"
@@ -195,4 +205,3 @@ export default function MainNavigator({ route }) {
     </Tab.Navigator>
   );
 }
-
